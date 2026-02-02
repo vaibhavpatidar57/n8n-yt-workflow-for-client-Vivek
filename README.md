@@ -1,12 +1,30 @@
-🎬 n8n YouTube Long-Form Story Video Generator
+# 🎬 YouTube Long-Form Story Video Generator
 
-An automated n8n workflow that transforms simple story ideas into dramatic, AI-generated storytelling videos perfect for YouTube content.
+An n8n automation workflow that creates dramatic storytelling videos from simple text prompts. Perfect for YouTube content creators, storytellers, and automated video production.
 
-Features:
-• 🤖 AI-powered story generation using Google Gemini
-• 🎙️ Text-to-speech narration with voice synthesis
-• 🎨 Automated video rendering with custom visuals
-• 📤 Form-based submission trigger
-• ⏱️ Processing status monitoring with retry logic
+![n8n Workflow](assets/workflow-preview.png)
 
-Tech Stack: n8n + Google Gemini API + Custom Video API + Supabase Storage
+## ✨ Features
+
+| Feature | Description |
+|---------|-------------|
+| 🤖 **AI Story Writing** | Uses Google Gemini to generate dramatic 3-act stories |
+| 🎙️ **Voice Narration** | Automated text-to-speech with character voices |
+| 🎨 **Visual Generation** | Composite videos with backgrounds and character overlays |
+| 📊 **Form Interface** | Simple web form for story input |
+| ⏱️ **Status Tracking** | Monitors video rendering with automatic retries |
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- [n8n](https://n8n.io/) instance (cloud or self-hosted)
+- Google Gemini API key
+- Custom video rendering API endpoint (see configuration)
+- Supabase account (for asset storage)
+
+### Installation
+
+1. **Clone this repository:**
+   ```bash
+   git clone https://github.com/yourusername/n8n-youtube-story-video-generator.git
