@@ -1,0 +1,523 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Long Form Story Video Generator",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "story idea"
+            },
+            {
+              "fieldLabel": "Character name"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "cf613008-21f0-43ea-a3cd-916e1422eda4",
+      "name": "On form submission",
+      "webhookId": "7b70f9a9-1750-484c-88cb-af835d09588a"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        688,
+        208
+      ],
+      "id": "49cb37db-62cd-49b8-b3f9-eea0a27ceb60",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ne4NjlO8WMs27MJ2",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5ff6672a-b6ba-4d7d-aa23-5757939905e0",
+              "name": "text",
+              "value": "={{ $json.text.replace(/\\n/g, '').replace(/ {2,}/g, ' ').replace(/\\*/g, '').trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        768,
+        0
+      ],
+      "id": "519b3cb5-e616-4dda-952d-00a6434dfc2f",
+      "name": "Cleanup text"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5ff6672a-b6ba-4d7d-aa23-5757939905e0",
+              "name": "text",
+              "value": "={{ $json.text.replace(/\\n/g, '').replace(/ {2,}/g, ' ').replace(/\\*/g, '').trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1280,
+        -16
+      ],
+      "id": "2a6be234-cb2b-4a1c-9560-da027e9b193f",
+      "name": "Cleanup title"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "985561c8-855b-4290-95db-3d4960e521c4",
+              "name": "bg_video_url",
+              "value": "={{ [\"https://gheurrvxejaeqrbsttua.supabase.co/storage/v1/object/public/long%20video%20generator/bg_video.mp4\"].randomItem()  }}",
+              "type": "string"
+            },
+            {
+              "id": "1aa67184-943e-46fb-b9f5-b6a9e2f3892b",
+              "name": "person_female_image_url",
+              "value": "={{ [\"https://gheurrvxejaeqrbsttua.supabase.co/storage/v1/object/public/long%20video%20generator/femalewithbg.png\"].randomItem() }}",
+              "type": "string"
+            },
+            {
+              "id": "bdf7c924-0eac-4b35-86fa-1628b58289b4",
+              "name": "person_male_image_url",
+              "value": "={{ [\"https://gheurrvxejaeqrbsttua.supabase.co/storage/v1/object/public/long%20video%20generator/man.png\"].randomItem() }}",
+              "type": "string"
+            },
+            {
+              "id": "1b63ee70-269d-4a36-9407-3c331198952e",
+              "name": "server_url",
+              "value": "http://host.docker.internal:8000",
+              "type": "string"
+            },
+            {
+              "id": "a97b6b5f-b818-412b-ac26-19ccdfdd3145",
+              "name": "lang_code",
+              "value": "en-us",
+              "type": "string"
+            },
+            {
+              "id": "ec2600fb-f07f-4754-a6b3-a8701bd8b770",
+              "name": "voice",
+              "value": "am_eric",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "871398fc-e4e4-487e-9739-2e9db1399051",
+      "name": "Configuration for story writing"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=I am creating a dramatic storytelling video based on real-life conflict stories. Your task is to take the input, enhance it, and create an engaging, fictionalized story about a character standing up for themselves and finding justice.\n\n<instructions>\n1. Use the plot structure below to create the story.\n2. Use the provided character name, age, sex, and location. Customize the details to fit the character's profile perfectly.\n3. The story must be told in the first person (\"I\").\n4. Keep the reading level at an 8th-grade level (simple, engaging language).\n5. Do not use acronyms. Write out the full version of every word (e.g., use \"do not\" instead of \"don't\", \"television\" instead of \"TV\"). This text will be read by a text-to-speech engine.\n6. Do not use paragraphs or line breaks. The output must be one single, continuous block of text.\n7. The story should be detailed and long.\n8. Write the story in the English language. Ensure it sounds authentic and emotional.\n\nPlot structure:\n\n- **Act 1: The Setup.**\n  - Introduce the character, their world, and their daily life. What makes them relatable? Describe their distinctive qualities to create empathy.\n  - A significant event happens that disrupts their peace or puts them in a difficult situation. What unfair problem do they have to solve? Who is the antagonist standing in their way or treating them poorly?\n\n- **Act 2: The Struggle.**\n  - The character tries to fix the problem but faces obstacles. The situation gets more complicated. The antagonist pushes back, making things harder.\n  - To make the climax powerful, show the character hitting their lowest point. Despite their best efforts, it seems like the unfair situation will win. They feel backed into a corner.\n\n- **Act 3: The Turning Point and Resolution.**\n  - The character makes a final, clever, or brave move to fix the situation. They dig deep to find the strength to confront the issue head-on.\n  - This action leads to a satisfying conclusion where the character gets the justice or peace they deserve. The consequences for the antagonist should be poetic and fitting for their actions.\n  - Show the character's new life after the conflict. Tie up loose ends. Include a clever twist or a satisfying final thought to leave the audience thrilled.\n</instructions>\n\n<character>\n<name>{{ $('On form submission').item.json['Character name'] }}</name>\n</character>\n\n<story_input>\n<content>\n{{ $('On form submission').item.json['story idea'] }}\n</content>\n</story_input>",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an expert creative writer. Write a dramatic story about a character seeking justice and redemption after a betrayal.."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        416,
+        0
+      ],
+      "id": "4dd0c8c2-91b6-4747-9b2e-f12e3c8b3226",
+      "name": "Write the story"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<Instructions>\nCreate an attention-grabbing title ,that is consise and descriptive for the following story in english language. The title should be maximum 100 characters.\n</Instructions>\n\n<Story>\n{{ $json.text }}\n</Story>",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        960,
+        -16
+      ],
+      "id": "844d124e-79c6-4200-b7b6-68d663d97671",
+      "name": "Create title"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration for story writing').item.json.server_url }}/api/videos",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "={{ $('Cleanup text').item.json.text }}"
+            },
+            {
+              "name": "person_image_url",
+              "value": "={{ $('Configuration for story writing').item.json.person_male_image_url }}"
+            },
+            {
+              "name": "person_name",
+              "value": "={{ $('On form submission').item.json['Character name'] }}"
+            },
+            {
+              "name": "bg_video_url",
+              "value": "={{ $('Configuration for story writing').item.json.bg_video_url }}"
+            },
+            {
+              "name": "voice",
+              "value": "={{ $('Configuration for story writing').item.json.voice }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        272,
+        384
+      ],
+      "id": "ceefcc04-7b00-406b-b750-3b25942f95cf",
+      "name": "Start Creating the video"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        384
+      ],
+      "id": "a70a9f32-6a9a-401d-b66b-df26e5eb0a40",
+      "name": "Wait",
+      "webhookId": "496ebdcd-176a-4e3c-8b2f-75218980481c"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Configuration for story writing').item.json.server_url }}/api/videos/{{ $('Start Creating the video').item.json.video_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        656,
+        384
+      ],
+      "id": "0254e373-0ad3-4ef3-9b60-d8f7f3ca2048",
+      "name": "Check video status"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "completed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "31cb7aeb-b56b-4da9-8bf9-8bbaf0a800e4"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "completed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1da69c22-589d-4452-a38b-15410d88da7e",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "failed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "9ac3c323-ed44-4efa-8901-d54423705ec7",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "processing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "processing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        384
+      ],
+      "id": "6877605e-715c-4546-bd2f-e29ce53aa8f4",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "10765e5e-fdb4-4543-a183-ae76ea76225b",
+              "name": "download_url",
+              "value": "={{ $('Configuration for story writing').item.json.server_url }}/api/videos/{{ $('Start Creating the video').item.json.video_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        320,
+        688
+      ],
+      "id": "8738a42a-7f2e-4dfd-93fd-dc26d7fed451",
+      "name": "Setup Download URL"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Configuration for story writing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write the story",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Create title",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cleanup text": {
+      "main": [
+        [
+          {
+            "node": "Create title",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cleanup title": {
+      "main": [
+        [
+          {
+            "node": "Start Creating the video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuration for story writing": {
+      "main": [
+        [
+          {
+            "node": "Write the story",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the story": {
+      "main": [
+        [
+          {
+            "node": "Cleanup text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create title": {
+      "main": [
+        [
+          {
+            "node": "Cleanup title",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Creating the video": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Check video status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check video status": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Setup Download URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Setup Download URL": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "9f8ea86a-a717-4ab8-887b-748098ffc86c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "98ab28fc1e86ed50621a7335e329452f1d459996a07161e24869be83411b6c54"
+  },
+  "id": "FzfxHUEOszMWI7obu26up",
+  "tags": []
+}
